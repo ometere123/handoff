@@ -7,3 +7,5 @@
 out/
 cache/
 broadcast/*/*/dry-run/
+node_modules/
+spikes/proof/dist/

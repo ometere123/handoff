@@ -2,8 +2,8 @@
 
 Launch a coin for a cause. Everyone can check the money arrived. Nobody can see who received it.
 
-**Status: early. BNB testnet (chain 97) only, unaudited. Spike 1 is done: one Pool Launch with test USD is live on
-testnet. No private claims exist yet.**
+**Status: early. BNB testnet (chain 97) only, unaudited. Two spikes are done, separately: a Pool Launch with test USD,
+and a private claim proved in a browser and checked on testnet. They are not yet joined into one product.**
 
 ## Spike 1
 
@@ -12,6 +12,7 @@ vault is Flap's example `SplitVault`, standing in for the Handoff vault.
 
 ```bash
 git submodule update --init --recursive
+(cd spikes/proof && npm ci)               # Semaphore's contracts and proving files
 cp .env.example .env                      # add a new, testnet-only key
 forge test -vv                            # rehearses against live testnet state
 forge script script/Spike1Launch.s.sol --rpc-url bsc_testnet --broadcast --legacy --slow --with-gas-price 100000000
@@ -45,9 +46,44 @@ Live settings read on 23 December 2026 (Portal `v1.3.0`); the script reads them 
 
 No trades yet, so no tax has reached the vault. That is spike 3.
 
+## Spike 2: a private claim
+
+[`PassClaim`](src/spike/PassClaim.sol) is the claim rule the Handoff vault will use. It holds a frozen list of 20
+anonymous passes (as one Merkle root) and pays each pass one equal share, to any wallet, using a
+[Semaphore v4](https://semaphore.pse.dev) proof. The transaction is submitted by a relayer, so the receiving wallet
+needs no gas.
+
+- The root is fixed at deployment and never taken from the caller.
+- Used nullifiers are kept in this contract, not in a shared one that someone else could call first.
+- Each proof is bound to the chain, contract, round and receiving wallet.
+
+```bash
+forge test --match-contract PassClaimTest  # real proofs and Semaphore's verifier, no network needed
+cd spikes/proof && npm run build && npm run spike   # make a proof in Chromium (Playwright), claim on testnet
+```
+
+Run on testnet, 23 December 2026:
+
+| Step | Transaction |
+|---|---|
+| Deploy Semaphore's verifier | [0x80a16b1a…](https://testnet.bscscan.com/tx/0x80a16b1af026edc4f0df06248d71db35d24b6e53ed6c07c1f121be09ee10f9bd) |
+| Deploy the claim contract | [0x6d364683…](https://testnet.bscscan.com/tx/0x6d364683e11b5f456914d73aa9cdf2417fd4c60c51cd48f6edea3a4393cd7153) |
+| Fund it with 1,600 test USD | [0x990531a7…](https://testnet.bscscan.com/tx/0x990531a746174ec92538265c6381667ccc75e700ca17a924698b4b15de034ceb) |
+| Claim: 80 test USD to a wallet with 0 BNB | [0xb0d990cb…](https://testnet.bscscan.com/tx/0xb0d990cbeedd40eedeb2ba074497d8d47de310a1a1b922b63f32460c62bc6297) |
+| Same pass again: **reverted** | [0x67ad440a…](https://testnet.bscscan.com/tx/0x67ad440a157cbfd5c1517640d0c4a5364bb0026594e26afdb4ac2e54c06d4f0a) |
+
+Claim contract [0x1a36…8550](https://testnet.bscscan.com/address/0x1a36672558dc37ec8f4496eb99e6a5f87e628550), verifier
+[0x1877…2dcd](https://testnet.bscscan.com/address/0x1877f4a032283cdc151e6502e7c502a879f02dcd). Full record:
+[`result-testnet.json`](spikes/proof/result-testnet.json).
+
+Not shown yet: the proof was made in headless Chromium on a server (0.7 s), not on a phone; the passes lived in one
+page's memory, not on 20 phones; and one script played charity and relayer. The proving keys come from Semaphore's
+public trusted setup.
+
 ## Credits and disclosure
 
 - Built on [Flap's FlapPoolLaunchVaultExample](https://github.com/flap-sh/FlapPoolLaunchVaultExample), included as
   a git submodule.
+- Claims use [Semaphore v4](https://github.com/semaphore-protocol/semaphore) (MIT), unchanged, from its npm packages.
 - The plan was drafted with AI help, and code is written with AI assistance.
 - Not affiliated with, or endorsed by, NELFUND.

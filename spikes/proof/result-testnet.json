@@ -1,0 +1,32 @@
+{
+  "chainId": 97,
+  "verifier": "0x1877f4a032283cdc151e6502e7c502a879f02dcd",
+  "claims": "0x1a36672558dc37ec8f4496eb99e6a5f87e628550",
+  "root": "1035207936758856132166309373220441957844626708699849333665152244232539798346",
+  "passes": 20,
+  "share": "80",
+  "recipient": "0xFB57a075B2910933Ac8583Adf9EA7dEFEB9965ec",
+  "proofMilliseconds": 660,
+  "transactions": {
+    "deploy verifier": {
+      "hash": "0x80a16b1af026edc4f0df06248d71db35d24b6e53ed6c07c1f121be09ee10f9bd",
+      "gas": 3721073
+    },
+    "deploy claims": {
+      "hash": "0x6d364683e11b5f456914d73aa9cdf2417fd4c60c51cd48f6edea3a4393cd7153",
+      "gas": 822873
+    },
+    "fund claims": {
+      "hash": "0x990531a746174ec92538265c6381667ccc75e700ca17a924698b4b15de034ceb",
+      "gas": 51190
+    },
+    "claim": {
+      "hash": "0xb0d990cbeedd40eedeb2ba074497d8d47de310a1a1b922b63f32460c62bc6297",
+      "gas": 326818
+    },
+    "second claim": {
+      "hash": "0x67ad440a157cbfd5c1517640d0c4a5364bb0026594e26afdb4ac2e54c06d4f0a",
+      "gas": 33950
+    }
+  }
+}

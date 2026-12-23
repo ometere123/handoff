@@ -1,0 +1,23 @@
+{
+  "name": "handoff-spike-proof",
+  "version": "1.0.0",
+  "dependencies": {
+    "@semaphore-protocol/contracts": "4.14.5",
+    "@semaphore-protocol/group": "4.14.5",
+    "@semaphore-protocol/identity": "4.14.5",
+    "@semaphore-protocol/proof": "4.14.5",
+    "@zk-kit/semaphore-artifacts": "4.13.0",
+    "esbuild": "0.28.2",
+    "viem": "2.58.15"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "esbuild page.js --bundle --format=esm --define:global=globalThis --outfile=dist/page.js",
+    "fixtures": "node fixtures.mjs",
+    "spike": "node run.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -17,7 +17,10 @@ remappings = [
   "@openzeppelin/=lib/FlapPoolLaunchVaultExample/lib/openzeppelin-contracts/contracts/",
   "@openzeppelin-contracts-upgradeable/=lib/FlapPoolLaunchVaultExample/lib/openzeppelin-contracts-upgradeable/contracts/",
   "solady/=lib/FlapPoolLaunchVaultExample/lib/solady/src/",
+  # Semaphore v4's verifier, pinned by spikes/proof/package-lock.json. Run `npm ci` there first.
+  "@semaphore-protocol/contracts/=spikes/proof/node_modules/@semaphore-protocol/contracts/",
 ]
+fs_permissions = [{ access = "read", path = "./test/fixtures" }]
 
 [rpc_endpoints]
 bsc_testnet = "${BSC_TESTNET_RPC_URL}"
