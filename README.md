@@ -2,8 +2,9 @@
 
 Launch a coin for a cause. Everyone can check the money arrived. Nobody can see who received it.
 
-**Status: early. BNB testnet (chain 97) only, unaudited. Two spikes are done, separately: a Pool Launch with test USD,
-and a private claim proved in a browser and checked on testnet. They are not yet joined into one product.**
+**Status: early. BNB testnet (chain 97) only, unaudited. Three spikes are done, separately: a Pool Launch with test
+USD, a private claim proved in a browser and checked on testnet, and trading tax reaching a vault. They are not yet
+joined into one product.**
 
 ## Spike 1
 
@@ -44,7 +45,7 @@ Live settings read on 23 December 2026 (Portal `v1.3.0`); the script reads them 
 | Vault | [0xbc33B2322ADd0b3d33024fCF8571eD9A008D5fB1](https://testnet.bscscan.com/address/0xbc33B2322ADd0b3d33024fCF8571eD9A008D5fB1) |
 | Vault factory | [0xdAb4720a4eD34bB04962b00df69c1ea82399D379](https://testnet.bscscan.com/address/0xdAb4720a4eD34bB04962b00df69c1ea82399D379) |
 
-No trades yet, so no tax has reached the vault. That is spike 3.
+Trading it is spike 3, below.
 
 ## Spike 2: a private claim
 
@@ -79,6 +80,34 @@ Claim contract [0x1a36…8550](https://testnet.bscscan.com/address/0x1a36672558d
 Not shown yet: the proof was made in headless Chromium on a server (0.7 s), not on a phone; the passes lived in one
 page's memory, not on 20 phones; and one script played charity and relayer. The proving keys come from Semaphore's
 public trusted setup.
+
+## Spike 3: trading tax reaches the vault
+
+[`Spike3Trade`](script/Spike3Trade.s.sol) traded `HSPIKE` on PancakeSwap's testnet router until its tax reached the
+vault. Run on testnet, 23 December 2026:
+
+| Step | Transaction |
+|---|---|
+| Buy with 400 test USD | [0x3d6012f1…](https://testnet.bscscan.com/tx/0x3d6012f18abbd2fa1c0946930a4c2ef38fa41abb9a3ec50e2b329b745718a3d2) |
+| Sell half: the buy's tax is converted to test USD | [0xf7ee07ee…](https://testnet.bscscan.com/tx/0xf7ee07ee16b70ed8f388f48fb26c73b48440b9c930f713f1fa0cb1d440a3d476) |
+| **10.67 test USD paid into the vault** | [**0x900e7d4e…**](https://testnet.bscscan.com/tx/0x900e7d4e039495a5ae743cff4c00917316cb9ce501beb22c39d547aaca6a779e) |
+| Sell the rest | [0xc4710c49…](https://testnet.bscscan.com/tx/0xc4710c4938b7b719f3993aa49c52507ba1ca73395936c96aa90aba3b4bde966e) |
+| Withdraw from the vault | [0x75081817…](https://testnet.bscscan.com/tx/0x75081817f8ac91b14e5c500b7127b790fbb748275cb1dea28040c42186549920) |
+
+What this showed:
+
+- **The vault gets 72% of the tax, not 80%.** Flap takes 10% of the tax first. The 80/20 split between vault and burn
+  applies to what is left: 72% to the vault, 18% burned.
+- **Small trades do not pay out at once.** Tax is held as tokens and converted during a later sale, once enough has
+  built up. On a fork of this pool the trigger was about 3,900 tokens, roughly $230 of trading. It may differ with
+  other pool states.
+- **The payout into the vault was sent by someone else.** A third-party keeper called it three blocks after the sale
+  (our own `dispatch` call, made later, had nothing left to do). Anyone can call it, so the product should not
+  depend on the keeper.
+
+```bash
+forge test --match-contract Spike3 -vv     # repeats the trade on a fork and checks the split
+```
 
 ## Credits and disclosure
 
