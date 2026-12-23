@@ -43,7 +43,7 @@ Sale [0x1e6197C5A04cb1C5cE6C270070B4d95597580096](https://testnet.bscscan.com/ad
 [`e2e-testnet.json`](spikes/proof/e2e-testnet.json).
 
 What was scripted: one wallet played organiser, nine donors, relayer and trader; the charity was a new wallet that only
-signed; all 20 passes were made in one headless browser page on a server. The last ticket costs about 5.4 million gas,
+signed; all 20 passes were made in one headless browser page on a server. The last ticket costs about 5.1 million gas,
 because it carries the launch.
 
 ```bash
