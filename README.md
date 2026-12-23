@@ -2,9 +2,69 @@
 
 Launch a coin for a cause. Everyone can check the money arrived. Nobody can see who received it.
 
-**Status: early. BNB testnet (chain 97) only, unaudited. Three spikes are done, separately: a Pool Launch with test
-USD, a private claim proved in a browser and checked on testnet, and trading tax reaching a vault. They are not yet
-joined into one product.**
+**Status: early. BNB testnet (chain 97) only, unaudited.** The contracts run end to end on testnet: a charity signs,
+donors buy, the last ticket launches the coin on Flap, a recipient claims privately, and trading tax pays a second
+round. There is no web interface yet.
+
+## How it works
+
+1. Recipients each make an anonymous pass. A charity signs the list (as one Merkle root) and the sale terms.
+2. Donors buy equal tickets. The last one launches the token on Flap: half the raise seeds the pool, half goes to a
+   vault. Donors split half the token supply. If the sale does not fill, everyone is refunded.
+3. Each pass takes one equal share per round, to any wallet, with a
+   [Semaphore v4](https://semaphore.pse.dev) proof. A relayer submits it, so the wallet needs no gas.
+4. Trading tax fills later rounds. Anyone can open one once it is worth at least 1 test USD per pass.
+
+| Contract | What it guarantees |
+|---|---|
+| [`HandoffLauncherFactory`](src/handoff/HandoffLauncherFactory.sol) | Only terms the charity signed, for that organiser |
+| [`HandoffLauncher`](src/handoff/HandoffLauncher.sol) | Equal tickets, refund on failure, half the raise to the vault in the launch transaction. Immutable |
+| [`HandoffVaultFactory`](src/handoff/HandoffVaultFactory.sol) | A vault only for a launch by one of those Launchers |
+| [`HandoffVault`](src/handoff/HandoffVault.sol) | Frozen pass list, equal shares, no owner and no withdrawal |
+
+No Handoff contract has a function that pays the organiser. In the testnet run, the pool's liquidity tokens went to the
+burn address, so nobody can withdraw the pool. Flap's Guardian, and only the Guardian, can upgrade vault logic (Flap's
+recommended pattern), so "nobody can touch it" holds only as far as you trust the Guardian.
+
+## Run on testnet, 23 December 2026
+
+| Step | Transaction |
+|---|---|
+| Organiser creates the sale through Flap's Portal, with the charity's signature | [0xc3c3c8fd…](https://testnet.bscscan.com/tx/0xc3c3c8fd5322e4495f6340d6d28b77748be8a235d90676c46132bb6d3e06466d) |
+| Tenth ticket, from a separate donor wallet: **launches the coin, locks 1,600 test USD** | [0x171faaa6…](https://testnet.bscscan.com/tx/0x171faaa617890d2f47ff80f2c99dd5ae235ddc81f92cf701e4d99e5d3e2c607b) |
+| Donor takes their coins | [0xba196ff4…](https://testnet.bscscan.com/tx/0xba196ff484403ccd6782e20907fd1052ebecb1eabdccb91248a26173bec9fbc2) |
+| **Claim round 1: 80 test USD to a new wallet holding 0 BNB** | [0x2bde72a0…](https://testnet.bscscan.com/tx/0x2bde72a00ab93f311bdd3d70e334d6376317107f6820fb6646c7cad0b019a717) |
+| Same pass again: **reverted** | [0xab19adcf…](https://testnet.bscscan.com/tx/0xab19adcf67dc3e45b1085fa3326919502c35a6c2991023bcfab35d1df9c84307) |
+| Buy, then sell half; Flap's keeper pays the tax into the vault | [0x858d9cca…](https://testnet.bscscan.com/tx/0x858d9ccac7d7c42d68b23870d83dbd694cb1e406685fa92e0cc7c3ed1ce9ae96) |
+| Open round 2 | [0x6171e2f8…](https://testnet.bscscan.com/tx/0x6171e2f8f4006bb906386a4a3cf174007c4569db56410f12c58cbe10e4e0cf66) |
+| Claim round 2, to another new wallet | [0xed59868c…](https://testnet.bscscan.com/tx/0xed59868c9189e732488e04a07f31e99b90cdab47f2b2ce5b922089ee3e44408b) |
+
+Sale [0x1e6197C5A04cb1C5cE6C270070B4d95597580096](https://testnet.bscscan.com/address/0x1e6197C5A04cb1C5cE6C270070B4d95597580096), vault [0xefAcf519CE88477F302C3A4Bdda3bE2D08E0A4BE](https://testnet.bscscan.com/address/0xefAcf519CE88477F302C3A4Bdda3bE2D08E0A4BE), token [0x921e3098B9380c2e8945145b4D7f62Dcc4ee7777](https://testnet.bscscan.com/address/0x921e3098B9380c2e8945145b4D7f62Dcc4ee7777). Every transaction is in
+[`e2e-testnet.json`](spikes/proof/e2e-testnet.json).
+
+What was scripted: one wallet played organiser, nine donors, relayer and trader; the charity was a new wallet that only
+signed; all 20 passes were made in one headless browser page on a server. The last ticket costs about 5.4 million gas,
+because it carries the launch.
+
+```bash
+git submodule update --init --recursive && (cd spikes/proof && npm ci)
+cp .env.example .env                        # add a new, testnet-only key
+forge test                                  # claim rules with real proofs; the rest on a fork of testnet
+cd spikes/proof && npm run build && npm run e2e
+```
+
+## Limits
+
+- The proof shows money went to approved passes, not that each pass is a real person. The charity is trusted for that.
+- A claim hides only among the approved passes. Twenty is a small crowd.
+- Claiming at an unusual time, or sending the money on to a known wallet, can reveal someone. The relayer sees the
+  recipient's IP address.
+- Trading tax may be small. The half locked at launch is the part that can be relied on. Flap takes 10% of the tax
+  first, so the vault gets 72% of it.
+- This is a donation, not an investment. The coin can lose all value.
+- Unaudited, testnet only. Flap has not approved these factories.
+
+The sections below record the three experiments that came first.
 
 ## Spike 1
 
@@ -12,10 +72,7 @@ One Flap Pool Launch paid in Flap's test USD, with a 3% buy and sell tax split 8
 vault is Flap's example `SplitVault`, standing in for the Handoff vault.
 
 ```bash
-git submodule update --init --recursive
-(cd spikes/proof && npm ci)               # Semaphore's contracts and proving files
-cp .env.example .env                      # add a new, testnet-only key
-forge test -vv                            # rehearses against live testnet state
+forge test --match-contract Spike1 -vv     # rehearses against live testnet state
 forge script script/Spike1Launch.s.sol --rpc-url bsc_testnet --broadcast --legacy --slow --with-gas-price 100000000
 ```
 
@@ -49,7 +106,7 @@ Trading it is spike 3, below.
 
 ## Spike 2: a private claim
 
-[`PassClaim`](src/spike/PassClaim.sol) is the claim rule the Handoff vault will use. It holds a frozen list of 20
+[`PassClaim`](src/spike/PassClaim.sol) was the first version of the claim rule now in the vault. It holds a frozen list of 20
 anonymous passes (as one Merkle root) and pays each pass one equal share, to any wallet, using a
 [Semaphore v4](https://semaphore.pse.dev) proof. The transaction is submitted by a relayer, so the receiving wallet
 needs no gas.

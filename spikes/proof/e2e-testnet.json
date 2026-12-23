@@ -1,0 +1,137 @@
+{
+  "chainId": 97,
+  "verifier": "0x1877f4a032283cdc151e6502e7c502a879f02dcd",
+  "vaultFactory": "0xf14b25b7c3c7f6800b3e2b3cb681fcba5438e2c7",
+  "launcherFactory": "0xe279fdfd0a43c789f4368c999e0d2662838eb313",
+  "launcher": "0x1e6197C5A04cb1C5cE6C270070B4d95597580096",
+  "token": "0x921e3098B9380c2e8945145b4D7f62Dcc4ee7777",
+  "pool": "0xe2d0f52DE181B4F51DFA9206A5B4d1d7a040517E",
+  "vault": "0xefAcf519CE88477F302C3A4Bdda3bE2D08E0A4BE",
+  "charity": "0x660e5DE77eA4928857Ac7611F99412A2633f046c",
+  "passRoot": "19439642727308101449191565185687388186932745632365001617423843019734001002811",
+  "round2Share": "4.687603497987980319",
+  "proofMilliseconds": [
+    693,
+    472
+  ],
+  "totals": {
+    "totalReceived": "1693.752069959759606387",
+    "totalPaid": "84.687603497987980319",
+    "reserved": "1609.064466461771626061",
+    "unallocated": "0.000000000000000007"
+  },
+  "transactions": {
+    "deploy vault factory": {
+      "hash": "0x3e44d99a4cb716ad2a1e13c4c410fea6f0e3d43fc73a5ae0fdee62e95b85d463",
+      "gas": 4938378
+    },
+    "deploy launcher factory": {
+      "hash": "0x3085f8e49274733597be0ab829481680d8c3f5e350eb89fa989dca62d5ad5059",
+      "gas": 5493046
+    },
+    "create launcher": {
+      "hash": "0xc3c3c8fd5322e4495f6340d6d28b77748be8a235d90676c46132bb6d3e06466d",
+      "gas": 465119
+    },
+    "mint for nine donors": {
+      "hash": "0xc02a9d12869ea8ea17ffd70ed91821559641f54ba4e00966b672cae665beb5f9",
+      "gas": 34090
+    },
+    "approve": {
+      "hash": "0x4609b2bba73394c46fdc19d61a026b398ab1988165fecb888ea80ebc3916eca6",
+      "gas": 46211
+    },
+    "ticket 1": {
+      "hash": "0xad157934515e417c828a709fdf8b6ffe3e7e986f9bc33f84d498fd3ac1083080",
+      "gas": 125335
+    },
+    "ticket 2": {
+      "hash": "0xfeb7920be7f7ae8b03e6f9ce5017eddfe02bc0a34e992186cfa06b9d336b3796",
+      "gas": 71235
+    },
+    "ticket 3": {
+      "hash": "0x27b59db551c6ac930a02bc22b03a82f14af3e7cec178992ce124c2405affc31e",
+      "gas": 71235
+    },
+    "ticket 4": {
+      "hash": "0x7c9062a026cf2fdae93c5d7707eab91367f0a0bf41021203c570fcb1e7543ff8",
+      "gas": 71235
+    },
+    "ticket 5": {
+      "hash": "0xb12821c83d03c91423e39f0db5005dee6b3a687d1bb8ad762429ae98a09663b4",
+      "gas": 71235
+    },
+    "ticket 6": {
+      "hash": "0x46e98d9d2a7ca2b08d3d6bb84ee548073eb9ff9bbfde0a42a08186385f3e0087",
+      "gas": 71235
+    },
+    "ticket 7": {
+      "hash": "0xad02fe35302b12d5a51745f27d21de8884b239cdf7c96d2cfc9c377ed25330a2",
+      "gas": 71235
+    },
+    "ticket 8": {
+      "hash": "0xe2712b0780d184d5304aa6485f91f2978e91e9b3476c0f9d1d32a75662b371e1",
+      "gas": 71235
+    },
+    "ticket 9": {
+      "hash": "0x5b9a044b0283fa2fbab9fb87f415fbe224495e1d23857510211d87e4baed681e",
+      "gas": 66435
+    },
+    "gas for last donor": {
+      "hash": "0x0afc630f7be73f13eb7ff3755579a80b0dc0e44e30dc89442f7218dc4e3f8abc",
+      "gas": 21000
+    },
+    "mint for last donor": {
+      "hash": "0x6f6ba5060f411454e4f28d13f32564a58c506fd6ae8ecee743881b729c960f20",
+      "gas": 51190
+    },
+    "last donor approves": {
+      "hash": "0x68369a958b229202fa86e618012082b52dca9ace952864818733aba453ba90bf",
+      "gas": 46211
+    },
+    "ticket 10: launch": {
+      "hash": "0x171faaa617890d2f47ff80f2c99dd5ae235ddc81f92cf701e4d99e5d3e2c607b",
+      "gas": 5093891
+    },
+    "donor takes coins": {
+      "hash": "0xba196ff484403ccd6782e20907fd1052ebecb1eabdccb91248a26173bec9fbc2",
+      "gas": 190770
+    },
+    "claim round 1": {
+      "hash": "0x2bde72a00ab93f311bdd3d70e334d6376317107f6820fb6646c7cad0b019a717",
+      "gas": 376896
+    },
+    "same pass again": {
+      "hash": "0xab19adcf67dc3e45b1085fa3326919502c35a6c2991023bcfab35d1df9c84307",
+      "gas": 41371
+    },
+    "mint for trader": {
+      "hash": "0xa39751aa62db72500df8605536114a0ac5bbc913067217c38dda2c18ecf1ed85",
+      "gas": 34102
+    },
+    "approve router (USD)": {
+      "hash": "0xd3891623d8e36636ba03b2acc7f2d48f6e8c713a7d9842e2499fe7cf0ed49ae3",
+      "gas": 46247
+    },
+    "trade: buy": {
+      "hash": "0x3b082b8ba42fe9c7093d04e8fc78b0cb0eb248772a7ae68cb8e7731780de4231",
+      "gas": 258663
+    },
+    "approve router (coin)": {
+      "hash": "0x1901aed984d1a5d490619bd5ecd81e3a338a5efa0f43530274cfccd43c02c036",
+      "gas": 48843
+    },
+    "trade: sell half": {
+      "hash": "0x858d9ccac7d7c42d68b23870d83dbd694cb1e406685fa92e0cc7c3ed1ce9ae96",
+      "gas": 424419
+    },
+    "open round 2": {
+      "hash": "0x6171e2f8f4006bb906386a4a3cf174007c4569db56410f12c58cbe10e4e0cf66",
+      "gas": 80582
+    },
+    "claim round 2": {
+      "hash": "0xed59868c9189e732488e04a07f31e99b90cdab47f2b2ce5b922089ee3e44408b",
+      "gas": 342708
+    }
+  }
+}

@@ -40,5 +40,26 @@ const fixture = {
   outsider: await prove(outsider, forgedGroup),
 };
 writeFileSync(new URL("../../test/fixtures/passclaim.json", import.meta.url), JSON.stringify(fixture, null, 2) + "\n");
+
+// HandoffVault: the same passes, one proof per pass and round, for a vault at its own fixed address.
+const VAULT = "0x00000000000000000000000000000000000c1a1f";
+const vaultScope = (round) => BigInt(keccak256(encodeAbiParameters(
+  [{type: "uint256"}, {type: "address"}, {type: "uint256"}], [CHAIN_ID, VAULT, round])));
+const vaultMessage = (round) => BigInt(keccak256(encodeAbiParameters(
+  [{type: "uint256"}, {type: "address"}, {type: "uint256"}, {type: "address"}], [CHAIN_ID, VAULT, round, RECIPIENT])));
+async function proveRound(pass, round) {
+  const p = await generateProof(pass, group, vaultMessage(round), vaultScope(round), 5, artifacts);
+  return {nullifier: p.nullifier, points: p.points};
+}
+const vaultFixture = {
+  contractAddress: VAULT,
+  recipient: RECIPIENT,
+  root: group.root.toString(),
+  round1Pass3: await proveRound(passes[3], 1n),
+  round1Pass11: await proveRound(passes[11], 1n),
+  round1Pass17: await proveRound(passes[17], 1n),
+  round2Pass3: await proveRound(passes[3], 2n),
+};
+writeFileSync(new URL("../../test/fixtures/handoffvault.json", import.meta.url), JSON.stringify(vaultFixture, null, 2) + "\n");
 console.log("fixtures written");
 process.exit(0); // snarkjs keeps its worker threads alive

@@ -15,7 +15,8 @@
   "scripts": {
     "build": "esbuild page.js --bundle --format=esm --define:global=globalThis --outfile=dist/page.js",
     "fixtures": "node fixtures.mjs",
-    "spike": "node run.mjs"
+    "spike": "node run.mjs",
+    "e2e": "node e2e.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
