@@ -1,0 +1,9 @@
+# Secrets: the testnet key lives here and is never committed.
+.env
+.env.*
+!.env.example
+
+# Build output
+out/
+cache/
+broadcast/*/*/dry-run/

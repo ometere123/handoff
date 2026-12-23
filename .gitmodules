@@ -1,0 +1,3 @@
+[submodule "lib/FlapPoolLaunchVaultExample"]
+	path = lib/FlapPoolLaunchVaultExample
+	url = https://github.com/flap-sh/FlapPoolLaunchVaultExample

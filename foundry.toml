@@ -1,0 +1,26 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+# Matches Flap's FlapPoolLaunchVaultExample, so its contracts compile unchanged.
+evm_version = "cancun"
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 99999
+auto_detect_remappings = false
+remappings = [
+  # Flap's example imports itself as "src/flap/..." and "src/vault/...". Use those same paths in our code, so the
+  # compiler sees each file once. Our own contracts must stay out of src/flap and src/vault.
+  "src/flap/=lib/FlapPoolLaunchVaultExample/src/flap/",
+  "src/vault/=lib/FlapPoolLaunchVaultExample/src/vault/",
+  "forge-std/=lib/FlapPoolLaunchVaultExample/lib/forge-std/src/",
+  "@openzeppelin/=lib/FlapPoolLaunchVaultExample/lib/openzeppelin-contracts/contracts/",
+  "@openzeppelin-contracts-upgradeable/=lib/FlapPoolLaunchVaultExample/lib/openzeppelin-contracts-upgradeable/contracts/",
+  "solady/=lib/FlapPoolLaunchVaultExample/lib/solady/src/",
+]
+
+[rpc_endpoints]
+bsc_testnet = "${BSC_TESTNET_RPC_URL}"
+
+[fmt]
+line_length = 120
