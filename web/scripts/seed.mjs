@@ -14,8 +14,8 @@ import {
 } from "viem";
 import {generatePrivateKey, privateKeyToAccount} from "viem/accounts";
 import {bscTestnet} from "viem/chains";
-import {launcherAbi, portalAbi, usdAbi} from "../src/abi.ts";
-import {DEFAULT_RPC_URL, LAUNCHER_FACTORY, PORTAL, TEST_USD, TOKEN_IMPL} from "../src/deployment.ts";
+import {launcherAbi, portalAbi, usdAbi} from "../lib/abi.ts";
+import {DEFAULT_RPC_URL, LAUNCHER_FACTORY, PORTAL, TEST_USD, TOKEN_IMPL} from "../lib/deployment.ts";
 import {readEnv} from "./env.mjs";
 
 const PRICE = parseEther("320");

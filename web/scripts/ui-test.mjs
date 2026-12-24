@@ -1,16 +1,15 @@
-// Drives the built site in a real browser against a local copy of testnet: fund the last ticket, claim, try again,
+// Drives the production build (`next build` and `next start`) in a real browser against a local copy of testnet: fund the last ticket, claim, try again,
 // open a second round, and start a cause through all three steps. The wallet is a stand-in that signs in Node.
 //
 //   npm run test:ui          # needs `anvil` on PATH and a PRIVATE_KEY with testnet gas in ../.env
 //   SHOTS=dir npm run test:ui   # also save screenshots
 //   LIVE=1 npm run test:ui      # the donor and recipient steps only, on real testnet
-import {spawn} from "node:child_process";
+import {spawn, spawnSync} from "node:child_process";
 import {mkdirSync, readFileSync, writeFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {createServer as netServer} from "node:net";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {build, preview} from "vite";
 import {createPublicClient, createWalletClient, http, parseEther, toHex} from "viem";
 import {generatePrivateKey, privateKeyToAccount} from "viem/accounts";
 import {bscTestnet} from "viem/chains";
@@ -67,12 +66,29 @@ try {
   writeFileSync(passFile, demo.passFiles[6]);
 
   console.log("building and serving the site with its production security headers");
-  process.env.VITE_RPC_URL = rpc;
-  process.env.RELAYER_KEY = live ? env.PRIVATE_KEY : await newKey();
-  const outDir = join(tmpdir(), "handoff-ui-test-dist");
-  await build({root, logLevel: "error", build: {outDir, emptyOutDir: true}});
-  server = await preview({root, logLevel: "error", build: {outDir}, preview: {port: 4299, strictPort: true, host: "127.0.0.1"}});
   const origin = "http://127.0.0.1:4299";
+  const next = join(root, "node_modules/next/dist/bin/next");
+  const siteEnv = {...process.env, NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_RPC_URL: rpc, RPC_URL: rpc,
+    RELAYER_KEY: live ? env.PRIVATE_KEY : await newKey()};
+  spawnSync(process.execPath, [join(root, "scripts/copy-artifacts.mjs")], {stdio: "inherit"});
+  if (spawnSync(process.execPath, [next, "build"], {cwd: root, env: siteEnv, stdio: ["ignore", "ignore", "inherit"]}).status !== 0) {
+    throw new Error("next build failed");
+  }
+  // Something already on this port would be tested in place of this build.
+  await new Promise((done, fail) => {
+    const probe = netServer().once("error", () => fail(new Error("port 4299 is in use")))
+      .listen(4299, "127.0.0.1", () => probe.close(done));
+  });
+  server = spawn(process.execPath, [next, "start", "-p", "4299", "-H", "127.0.0.1"], {cwd: root, env: siteEnv, stdio: "ignore"});
+  for (let i = 0; ; i++) {
+    try {
+      await fetch(origin);
+      break;
+    } catch (e) {
+      if (i > 60) throw e;
+      await new Promise((done) => setTimeout(done, 500));
+    }
+  }
 
   // The stand-in wallet.
   const donor = await newKey();
@@ -117,6 +133,30 @@ try {
   const text = (page, value) => page.getByText(value).first().waitFor({timeout: 90_000});
   const button = (page, name) => page.getByRole("button", {name});
   const sale = `${origin}/c/${demo.cause.launcher}`;
+
+  console.log("every route");
+  const tour = await open();
+  for (const [path, heading] of [
+    ["/", "Help someone without putting their name on a list."], ["/causes", "Causes"], ["/how-it-works", "How it works"],
+    ["/privacy", "Who can see what"], ["/contracts", "Contracts"], ["/pass", "Your pass"], ["/new", "Start a cause"],
+  ]) {
+    const response = await tour.goto(origin + path);
+    await tour.getByRole("heading", {level: 1, name: heading}).waitFor();
+    ok(response.status() === 200 && /nonce-/.test(response.headers()["content-security-policy"] ?? ""), `${path} loads under the security policy`);
+    await shot(tour, `page${path === "/" ? "-home" : path.replaceAll("/", "-")}`);
+  }
+  ok((await tour.goto(`${origin}/no-such-page`)).status() === 404, "an unknown address is a 404");
+  errors.length = 0; // the browser logs that 404 itself
+
+  const mobile = await open({width: 390, height: 844});
+  await mobile.goto(origin);
+  await button(mobile, "Menu").click();
+  await mobile.getByRole("navigation", {name: "Main"}).getByRole("link", {name: "Privacy"}).click();
+  await mobile.getByRole("heading", {level: 1, name: "Who can see what"}).waitFor();
+  ok(await button(mobile, "Menu").isVisible(), "the phone menu navigates and closes");
+  await shot(mobile, "page-privacy-phone");
+  await mobile.goto(`${origin}/how-it-works`);
+  await shot(mobile, "page-how-phone");
 
   console.log("donor");
   const page = await open();
@@ -223,7 +263,7 @@ try {
   ok(unexpected.length === 0, `no page errors${unexpected.length ? `: ${unexpected.slice(0, 3)}` : ""}`);
 } finally {
   await browser?.close();
-  await server?.close();
+  server?.kill();
   anvil?.kill();
 }
 process.exit(0);

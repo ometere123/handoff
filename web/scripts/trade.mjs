@@ -5,8 +5,8 @@ import {pathToFileURL} from "node:url";
 import {createPublicClient, createWalletClient, http, parseAbi, parseEther} from "viem";
 import {privateKeyToAccount} from "viem/accounts";
 import {bscTestnet} from "viem/chains";
-import {launcherAbi, usdAbi} from "../src/abi.ts";
-import {DEFAULT_RPC_URL, ROUTER, TEST_USD} from "../src/deployment.ts";
+import {launcherAbi, usdAbi} from "../lib/abi.ts";
+import {DEFAULT_RPC_URL, ROUTER, TEST_USD} from "../lib/deployment.ts";
 import {readEnv} from "./env.mjs";
 
 const routerAbi = parseAbi(["function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256,uint256,address[],address,uint256)"]);

@@ -4,7 +4,7 @@ Launch a coin for a cause. Everyone can check the money arrived. Nobody can see 
 
 **Status: early. BNB testnet (chain 97) only, unaudited.** The contracts run end to end on testnet: a charity signs,
 donors buy, the last ticket launches the coin on Flap, a recipient claims privately, and trading tax pays a second
-round. The web interface is in [`web/`](web) and is not deployed yet.
+round. The web app is in [`web/`](web) (Next.js) and is not deployed yet.
 
 ## How it works
 
@@ -55,31 +55,43 @@ cd spikes/proof && npm run build && npm run e2e
 
 ## The site
 
-| Page | For | What it does |
-|---|---|---|
-| `/c/<sale>` | Everyone | Fill a ticket, then watch: totals, one sealed card per pass, "Who was it?", later rounds, donor coins, refunds |
-| `/c/<sale>/claim` | Recipients | Proves a pass on the device and sends the claim through the relayer, so no gas is needed |
-| `/pass` | Recipients | Makes a pass and backs it up |
-| `/new` | Organiser and charity | Draft, charity signature, open the sale |
+A Next.js app in [`web/`](web).
+
+| Route | What it does |
+|---|---|
+| `/` | The problem, the live cause, four steps |
+| `/causes` | Listed causes, or open any sale by its address |
+| `/c/<sale>` | Fill a ticket, then watch: totals, one sealed card per pass, "Who was it?", later rounds, donor coins, refunds |
+| `/c/<sale>/claim` | A recipient proves a pass on their device; the relayer sends it, so no gas is needed |
+| `/pass` | Make a pass and back it up |
+| `/new` | Organiser drafts, charity signs, organiser opens the sale |
+| `/how-it-works`, `/privacy`, `/contracts` | The money flow, who can see what, and the deployed addresses |
+| `/api/relay` | The relayer |
 
 ```bash
 cd web && npm ci
-npm run dev                  # http://localhost:5173, with the relayer running locally on the key in ../.env
+npm run dev                  # http://127.0.0.1:3000, with the relayer using the key in ../.env
 npm run seed                 # open a demo sale with 9 of 10 tickets sold; pass files land in web/.demo/
 npm run trade -- 0xSale      # buy and sell the coin, so tax reaches the vault
-npm run test:ui              # every flow in a real browser against a local copy of testnet (needs anvil)
+npm run test:ui              # every route and flow in a real browser against a local copy of testnet (needs anvil)
 ```
 
+To deploy (for example on Vercel), set the project's root directory to `web` and give it `RELAYER_KEY`
+(see [`web/.env.example`](web/.env.example)).
+
 - The site loads nothing from anyone else: fonts and proving files come from itself, and a Content-Security-Policy
-  allows only itself and one public testnet node.
-- [`api/relay.ts`](web/api/relay.ts) pays the gas for claims. It only serves vaults made by the Handoff factory, checks
-  each claim before paying for it, and keeps no log. Give a deployed copy its own testnet key in `RELAYER_KEY`, never
-  the organiser's. It has no rate limit, so someone could drain that key by opening causes of their own.
+  ([`proxy.ts`](web/proxy.ts)) allows only itself and one public testnet node.
+- [`lib/relay.ts`](web/lib/relay.ts) pays the gas for claims. It only serves vaults made by the Handoff factory, checks
+  each claim before paying for it, and keeps no log of its own (a hosting provider may keep one). Give a deployed copy
+  its own testnet key, never the organiser's. It has no rate limit, so someone could drain that key by opening causes of
+  their own.
 - The vault stores only the root of the pass list, and a proof needs the whole list. The list identifies nobody. It
   travels in the recipient's link (after `#`, which browsers never send to a server) or as a file under `public/lists/`.
+- `npm audit` flags issues in Semaphore's dependencies (snarkjs, ws, underscore). The site uses snarkjs only to make
+  proofs, which the contract verifies itself.
 - Checked on real testnet on 24 December with a scripted browser and stand-in wallet:
-  [the last ticket launching](https://testnet.bscscan.com/tx/0x286ec88e692afac916f4b80624ae400f59f74da390504cffda631617d2fa8d99) and
-  [a claim from the page](https://testnet.bscscan.com/tx/0xa3c7d9169f72e22ec1591af60adf91fe75a009b425d12b807f860d16ee3f3184). Later rounds and the
+  [the last ticket launching](https://testnet.bscscan.com/tx/0x9b2ce4683b257361d98ef341482f8fb88a9ef241a3766fce13528d6f90cdc993) and
+  [a claim from the page](https://testnet.bscscan.com/tx/0xe462facb2b8586451db752bd4a43e7b4957361bfb6734cca5485870204da4868). Later rounds and the
   new-cause steps were run only on a local copy of testnet. No real browser wallet or real phone has been tried yet.
 
 ## Limits
