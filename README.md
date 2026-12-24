@@ -4,7 +4,7 @@ Launch a coin for a cause. Everyone can check the money arrived. Nobody can see 
 
 **Status: early. BNB testnet (chain 97) only, unaudited.** The contracts run end to end on testnet: a charity signs,
 donors buy, the last ticket launches the coin on Flap, a recipient claims privately, and trading tax pays a second
-round. The web app is in [`web/`](web) (Next.js) and is not deployed yet.
+round. **Live on testnet: https://handoff-delealufejoel-4184s-projects.vercel.app** (Next.js, in [`web/`](web)).
 
 ## How it works
 
@@ -76,8 +76,8 @@ npm run trade -- 0xSale      # buy and sell the coin, so tax reaches the vault
 npm run test:ui              # every route and flow in a real browser against a local copy of testnet (needs anvil)
 ```
 
-To deploy (for example on Vercel), set the project's root directory to `web` and give it `RELAYER_KEY`
-(see [`web/.env.example`](web/.env.example)).
+It is deployed on Vercel with `web` as the root directory, and a push to `main` redeploys it. `RELAYER_KEY` is set
+there (see [`web/.env.example`](web/.env.example)).
 
 - The site loads nothing from anyone else: fonts and proving files come from itself, and a Content-Security-Policy
   ([`proxy.ts`](web/proxy.ts)) allows only itself and one public testnet node.
@@ -92,7 +92,10 @@ To deploy (for example on Vercel), set the project's root directory to `web` and
 - Checked on real testnet on 24 December with a scripted browser and stand-in wallet:
   [the last ticket launching](https://testnet.bscscan.com/tx/0x9b2ce4683b257361d98ef341482f8fb88a9ef241a3766fce13528d6f90cdc993) and
   [a claim from the page](https://testnet.bscscan.com/tx/0xe462facb2b8586451db752bd4a43e7b4957361bfb6734cca5485870204da4868). Later rounds and the
-  new-cause steps were run only on a local copy of testnet. No real browser wallet or real phone has been tried yet.
+  new-cause steps were run only on a local copy of testnet. On the public site the same scripted browser
+  [filled a last ticket](https://testnet.bscscan.com/tx/0xc79bac14f47ba2ff94a10d7146ffa30ca457d8584c32bc28355f3d506c136ad3) and
+  [claimed through the deployed relayer](https://testnet.bscscan.com/tx/0x5d838a8dcf21a8e1b991a4837df5dc455a0adf46a207fd2553b4c36f49e818ef).
+  No real browser wallet or real phone has been tried yet.
 
 ## Limits
 
