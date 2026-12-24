@@ -4,7 +4,7 @@ Launch a coin for a cause. Everyone can check the money arrived. Nobody can see 
 
 **Status: early. BNB testnet (chain 97) only, unaudited.** The contracts run end to end on testnet: a charity signs,
 donors buy, the last ticket launches the coin on Flap, a recipient claims privately, and trading tax pays a second
-round. There is no web interface yet.
+round. The web interface is in [`web/`](web) and is not deployed yet.
 
 ## How it works
 
@@ -52,6 +52,35 @@ cp .env.example .env                        # add a new, testnet-only key
 forge test                                  # claim rules with real proofs; the rest on a fork of testnet
 cd spikes/proof && npm run build && npm run e2e
 ```
+
+## The site
+
+| Page | For | What it does |
+|---|---|---|
+| `/c/<sale>` | Everyone | Fill a ticket, then watch: totals, one sealed card per pass, "Who was it?", later rounds, donor coins, refunds |
+| `/c/<sale>/claim` | Recipients | Proves a pass on the device and sends the claim through the relayer, so no gas is needed |
+| `/pass` | Recipients | Makes a pass and backs it up |
+| `/new` | Organiser and charity | Draft, charity signature, open the sale |
+
+```bash
+cd web && npm ci
+npm run dev                  # http://localhost:5173, with the relayer running locally on the key in ../.env
+npm run seed                 # open a demo sale with 9 of 10 tickets sold; pass files land in web/.demo/
+npm run trade -- 0xSale      # buy and sell the coin, so tax reaches the vault
+npm run test:ui              # every flow in a real browser against a local copy of testnet (needs anvil)
+```
+
+- The site loads nothing from anyone else: fonts and proving files come from itself, and a Content-Security-Policy
+  allows only itself and one public testnet node.
+- [`api/relay.ts`](web/api/relay.ts) pays the gas for claims. It only serves vaults made by the Handoff factory, checks
+  each claim before paying for it, and keeps no log. Give a deployed copy its own testnet key in `RELAYER_KEY`, never
+  the organiser's. It has no rate limit, so someone could drain that key by opening causes of their own.
+- The vault stores only the root of the pass list, and a proof needs the whole list. The list identifies nobody. It
+  travels in the recipient's link (after `#`, which browsers never send to a server) or as a file under `public/lists/`.
+- Checked on real testnet on 24 December with a scripted browser and stand-in wallet:
+  [the last ticket launching](https://testnet.bscscan.com/tx/0x286ec88e692afac916f4b80624ae400f59f74da390504cffda631617d2fa8d99) and
+  [a claim from the page](https://testnet.bscscan.com/tx/0xa3c7d9169f72e22ec1591af60adf91fe75a009b425d12b807f860d16ee3f3184). Later rounds and the
+  new-cause steps were run only on a local copy of testnet. No real browser wallet or real phone has been tried yet.
 
 ## Limits
 

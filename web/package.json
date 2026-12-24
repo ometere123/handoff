@@ -1,0 +1,35 @@
+{
+  "name": "handoff-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "zk": "node scripts/copy-artifacts.mjs",
+    "dev": "node scripts/copy-artifacts.mjs && vite",
+    "build": "node scripts/copy-artifacts.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "seed": "node scripts/seed.mjs",
+    "trade": "node scripts/trade.mjs",
+    "test:ui": "node scripts/ui-test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@semaphore-protocol/group": "^4.14.5",
+    "@semaphore-protocol/identity": "^4.14.5",
+    "@semaphore-protocol/proof": "^4.14.5",
+    "@zk-kit/semaphore-artifacts": "^4.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  }
+}

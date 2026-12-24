@@ -9,3 +9,6 @@ cache/
 broadcast/*/*/dry-run/
 node_modules/
 spikes/proof/dist/
+web/dist/
+web/public/zk/
+web/.demo/
